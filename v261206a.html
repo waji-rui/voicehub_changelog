@@ -8,7 +8,39 @@
   <meta name="theme-color" content="#111111">
   <title>全新更新日志站点上线 · Changelog</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preload" href="assets/fonts/MiSansLatin-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/MiSansLatin-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <style>/* ============================================================
+   自托管字体（零外部请求）
+   MiSans Latin 覆盖拉丁字母与数字，中文自动回退系统字体
+   ============================================================ */
+@font-face {
+  font-family: 'MiSans Latin';
+  src: url('assets/fonts/MiSansLatin-Regular.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'MiSans Latin';
+  src: url('assets/fonts/MiSansLatin-Medium.woff2') format('woff2');
+  font-weight: 500; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'MiSans Latin';
+  src: url('assets/fonts/MiSansLatin-Semibold.woff2') format('woff2');
+  font-weight: 600; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'MiSans Latin';
+  src: url('assets/fonts/MiSansLatin-Bold.woff2') format('woff2');
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('assets/fonts/JetBrainsMono-Regular.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+
+/* ============================================================
    设计 Token — 提取自 VoiceHub (laoshuikaixue/VoiceHub)
    ClassicDark / ClassicLight 主题
    ============================================================ */
@@ -31,8 +63,9 @@
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-emphasis: cubic-bezier(0.2, 0, 0, 1);
 
-  --font-sans: 'MiSans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --font-mono: 'Fira Code', 'Monaco', 'Consolas', monospace;
+  /* 英数用自托管 MiSans Latin，中文回退系统字体 */
+  --font-sans: 'MiSans Latin', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --max-width: 780px;
 }
 
@@ -99,33 +132,22 @@ button, input { font-family: inherit; font-size: inherit; }
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: var(--radius-sm); }
 ::selection { background: var(--primary); color: #fff; }
 
-/* 环境光晕 —— 多层缓慢漂移 */
+/* 环境光晕 —— 单层全屏容器 + 多层背景，只动画一个 transform，避免重绘
+   用 absolute 而非嵌套 fixed，防止祖先 transform 导致的定位错乱 */
 .ambient-glow {
   position: fixed;
-  top: -180px; left: 50%;
-  transform: translateX(-50%);
-  width: 700px; height: 400px;
-  background: radial-gradient(ellipse, var(--glow) 0%, transparent 70%);
+  inset: 0;
+  background:
+    radial-gradient(ellipse 700px 400px at 50% -180px, var(--glow), transparent 70%),
+    radial-gradient(circle 480px at calc(100% + 140px) 62vh, rgba(139, 92, 246, 0.07), transparent 70%);
   pointer-events: none;
   z-index: 0;
-  animation: glowDrift 14s ease-in-out infinite alternate;
-}
-.ambient-glow::after {
-  content: '';
-  position: fixed;
-  right: -200px; top: 30vh;
-  width: 500px; height: 500px;
-  background: radial-gradient(circle, rgba(139, 92, 246, 0.08) 0%, transparent 70%);
-  border-radius: 50%;
-  animation: glowDrift2 18s ease-in-out infinite alternate;
+  animation: glowDrift 16s ease-in-out infinite alternate;
+  will-change: transform;
 }
 @keyframes glowDrift {
-  0%   { transform: translateX(-50%) translateY(0) scale(1); }
-  100% { transform: translateX(-46%) translateY(24px) scale(1.15); }
-}
-@keyframes glowDrift2 {
-  0%   { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(-60px, -40px) scale(1.2); }
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-1.5%, 16px, 0) scale(1.04); }
 }
 
 /* ============================================================
@@ -190,17 +212,17 @@ button, input { font-family: inherit; font-size: inherit; }
   -webkit-background-clip: text; background-clip: text;
   -webkit-text-fill-color: transparent;
   background-size: 200% auto;
-  animation: shimmer 6s ease-in-out infinite, heroRise 0.7s var(--ease-emphasis) both;
+  animation: shimmer 9s ease-in-out infinite, heroRise 0.65s var(--ease-emphasis) backwards;
 }
-.hero-subtitle { margin: 0; color: var(--text-tertiary); font-size: 15px; animation: heroRise 0.7s var(--ease-emphasis) 0.1s both; }
-.stats { margin-top: 32px; display: inline-flex; align-items: center; gap: 28px; animation: heroRise 0.7s var(--ease-emphasis) 0.2s both; }
+.hero-subtitle { margin: 0; color: var(--text-tertiary); font-size: 15px; animation: heroRise 0.65s var(--ease-emphasis) 0.08s backwards; }
+.stats { margin-top: 32px; display: inline-flex; align-items: center; gap: 28px; animation: heroRise 0.65s var(--ease-emphasis) 0.16s backwards; }
 .stat { display: flex; flex-direction: column; align-items: center; gap: 2px; transition: transform var(--transition-normal) var(--ease-spring); }
 .stat:hover { transform: translateY(-4px) scale(1.05); }
 .stat-value { font-size: 26px; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
 .stat-value.stat-date { font-size: 20px; letter-spacing: 0.02em; }
 .stat-label { font-size: 12px; color: var(--text-tertiary); }
 .stat-divider { width: 1px; height: 32px; background: var(--border-color); }
-@keyframes heroRise { from { opacity: 0.4; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes heroRise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes shimmer { 0%, 100% { background-position: 0% center; } 50% { background-position: 100% center; } }
 
 /* ============================================================
@@ -210,7 +232,7 @@ button, input { font-family: inherit; font-size: inherit; }
 .search-wrap {
   position: relative;
   margin-bottom: 24px;
-  animation: heroRise 0.7s var(--ease-emphasis) 0.3s both;
+  animation: heroRise 0.65s var(--ease-emphasis) 0.24s backwards;
 }
 .search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-tertiary); pointer-events: none; transition: transform var(--transition-normal) var(--ease-spring), color var(--transition-fast); z-index: 1; }
 .search-wrap:focus-within .search-icon { transform: translateY(-50%) scale(1.15) rotate(-8deg); color: var(--primary); }
@@ -257,8 +279,8 @@ button, input { font-family: inherit; font-size: inherit; }
   transform-style: preserve-3d;
   transition: transform var(--transition-normal) var(--ease-emphasis),
               border-color var(--transition-normal), box-shadow var(--transition-normal);
-  /* 入场动画；JS 启用滚动揭示后由 .reveal 接管 */
-  animation: cardEnter 0.55s var(--ease-emphasis) both;
+  /* 入场动画：只给首屏视口内的卡片播放，backwards 保证结束后回到自然可见状态 */
+  animation: cardEnter 0.5s var(--ease-emphasis) backwards;
 }
 /* 鼠标跟随高光 */
 .card-glow {
@@ -299,24 +321,21 @@ button, input { font-family: inherit; font-size: inherit; }
 }
 .post-card:hover .card-arrow { transform: translateX(6px) translateZ(20px); color: var(--primary); }
 
-/* 滚动揭示：JS 给容器加 .js-ready，元素略微下移淡出，进入视口后揭示
-   初始 opacity 保留 0.7 —— 即使动画未播放，内容依然可见，绝不空白 */
+/* 滚动揭示：只对加载时位于视口外的元素启用（首屏元素不参与，杜绝二次跳变）
+   .reveal 由 JS 添加，因此无 JS 时内容始终可见 */
+.js-ready .post-card.reveal { animation: none; }
 .js-ready .reveal {
-  opacity: 0.7;
+  opacity: 0;
   transform: translateY(18px);
-  animation: revealFallback 0.6s var(--ease-emphasis) 1.2s both;
 }
 .js-ready .reveal.in-view {
-  opacity: 1; transform: translateY(0);
+  opacity: 1;
+  transform: translateY(0);
   animation: none;
-  transition: opacity 0.6s var(--ease-emphasis), transform 0.6s var(--ease-emphasis);
-}
-@keyframes revealFallback {
-  from { opacity: 0.7; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
+  transition: opacity 0.55s var(--ease-emphasis), transform 0.55s var(--ease-emphasis);
 }
 
-@keyframes cardEnter { from { opacity: 0.5; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes cardEnter { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
 .empty-state { text-align: center; padding: 60px 20px; color: var(--text-tertiary); }
@@ -344,36 +363,28 @@ button, input { font-family: inherit; font-size: inherit; }
 .back-link {
   display: inline-flex; align-items: center; gap: 6px;
   margin-bottom: 28px; font-size: 14px; color: var(--text-tertiary);
-  animation: slideInLeft 0.5s var(--ease-emphasis) both;
+  animation: slideInLeft 0.45s var(--ease-emphasis) backwards;
   transition: gap var(--transition-normal) var(--ease-spring), color var(--transition-fast);
 }
 .back-link:hover { color: var(--primary); gap: 11px; }
 @keyframes slideInLeft { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: translateX(0); } }
-.post-header { margin-bottom: 36px; padding-bottom: 28px; border-bottom: 1px solid var(--border-color); animation: heroRise 0.6s var(--ease-emphasis) 0.1s both; }
+.post-header { margin-bottom: 36px; padding-bottom: 28px; border-bottom: 1px solid var(--border-color); animation: heroRise 0.55s var(--ease-emphasis) 0.06s backwards; }
 .post-meta { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
 .version-badge {
   font-family: var(--font-mono); font-size: 13px; font-weight: 600;
   color: var(--primary); background: var(--primary-light);
   padding: 6px 12px; border-radius: var(--radius-md);
   border: 1px solid var(--primary-border);
-  animation: badgePop 0.5s var(--ease-spring) 0.2s both;
+  animation: badgePop 0.45s var(--ease-spring) 0.14s backwards;
 }
 @keyframes badgePop { from { opacity: 0; transform: scale(0.7) rotate(-6deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
 .post-date { font-size: 14px; color: var(--text-tertiary); }
 .post-title { margin: 0; font-size: clamp(26px, 5vw, 36px); font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
 
-/* 正文元素逐个揭示（JS 配合），带自动显示兜底 */
-.js-ready .markdown-body > * {
-  opacity: 0.7; transform: translateY(14px);
-  animation: revealFallback 0.5s var(--ease-emphasis) 1s both;
-}
-.js-ready .markdown-body > *.in-view {
-  opacity: 1; transform: translateY(0);
-  animation: none;
-  transition: opacity 0.5s var(--ease-emphasis), transform 0.5s var(--ease-emphasis);
-}
+/* 正文整体轻微淡入；首屏内容不逐元素动画，只对视口外的部分做滚动揭示 */
+.markdown-body { animation: fadeIn 0.5s var(--ease-emphasis) 0.1s backwards; }
 
-.post-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--border-color); animation: heroRise 0.6s var(--ease-emphasis) 0.3s both; }
+.post-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--border-color); animation: heroRise 0.55s var(--ease-emphasis) 0.2s backwards; }
 .nav-card {
   position: relative; overflow: hidden;
   display: flex; flex-direction: column; gap: 6px;
@@ -458,20 +469,48 @@ button, input { font-family: inherit; font-size: inherit; }
 .markdown-body hr { position: relative; overflow: visible; }
 
 /* ============================================================
-   主题切换：圆形扩散过渡（View Transitions API）
+   页面切换：跨文档 View Transitions（纯 CSS，Firefox 自动降级为普通跳转）
    ============================================================ */
-::view-transition-old(root),
-::view-transition-new(root) {
+@view-transition { navigation: auto; }
+
+::view-transition-old(root) { animation: pageOut 0.22s var(--ease-emphasis) both; }
+::view-transition-new(root) { animation: pageIn 0.32s var(--ease-emphasis) both; }
+@keyframes pageOut { to { opacity: 0; } }
+@keyframes pageIn { from { opacity: 0; } }
+
+/* ============================================================
+   主题切换：圆形扩散过渡（JS 控制 clipPath）
+   仅在 .theme-switching 状态下生效，避免干扰页面切换过渡
+   ============================================================ */
+html.theme-switching::view-transition-old(root),
+html.theme-switching::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
-::view-transition-old(root) { z-index: 1; }
-::view-transition-new(root) { z-index: 9999; }
+html.theme-switching::view-transition-old(root) { z-index: 1; }
+html.theme-switching::view-transition-new(root) { z-index: 9999; }
+
+/* ============================================================
+   顶部加载进度条
+   ============================================================ */
+.progress-bar {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--primary), #8b5cf6);
+  transform: scaleX(0); transform-origin: 0 50%;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10000;
+  transition: transform 0.32s var(--ease-emphasis), opacity 0.25s ease;
+}
+.progress-bar.active { opacity: 1; }
 
 /* ============================================================
    无障碍：减少动画 / 高对比度
    ============================================================ */
 @media (prefers-reduced-motion: reduce) {
+  /* 关闭跨文档过渡 */
+  @view-transition { navigation: none; }
   *, *::before, *::after {
     animation: none !important;
     transition: none !important;
@@ -480,11 +519,13 @@ button, input { font-family: inherit; font-size: inherit; }
   /* 所有依赖动画的元素强制回到可见终态 */
   .hero-title, .hero-subtitle, .stats, .search-wrap,
   .post-card, .post-header, .back-link, .version-badge, .post-nav,
-  .reveal, .js-ready .reveal,
+  .markdown-body, .reveal, .js-ready .reveal,
   .markdown-body > *, .js-ready .markdown-body > * {
     opacity: 1 !important;
     transform: none !important;
   }
+  /* 进度条不显示 */
+  .progress-bar { display: none !important; }
 }
 @media (prefers-contrast: high) {
   :root { --border-color: #888; --border-hover: #ccc; --text-tertiary: #aaa; }
@@ -506,6 +547,7 @@ button, input { font-family: inherit; font-size: inherit; }
   
 </head>
 <body>
+  <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
   <div class="ambient-glow" aria-hidden="true"></div>
 
   <header class="site-header">
@@ -602,6 +644,62 @@ changelog/v261206a.md
   if (!reduceMotion) root.classList.add('js-ready');
 
   /* ============================================================
+     顶部进度条
+     - 加载时从 0 渐进到 90%，load 后补满并淡出
+     - 站内跳转时重新启动，配合跨文档 View Transition
+     ============================================================ */
+  var progressBar = document.getElementById('progress-bar');
+  var progressTimer = null;
+  var progressStartAt = 0;
+  var progressFinished = false;
+
+  function progressStart() {
+    if (!progressBar || reduceMotion) return;
+    clearTimeout(progressTimer);
+    progressFinished = false;
+    progressStartAt = Date.now();
+    progressBar.classList.add('active');
+    progressBar.style.transition = 'none';
+    progressBar.style.transform = 'scaleX(0)';
+    void progressBar.offsetWidth;
+    progressBar.style.transition = 'transform 0.35s cubic-bezier(0.2, 0, 0, 1), opacity 0.25s ease';
+    var p = 0;
+    (function tick() {
+      p += (0.9 - p) * 0.08;
+      progressBar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+      progressTimer = setTimeout(tick, 180);
+    })();
+  }
+
+  function progressDone() {
+    if (!progressBar || reduceMotion || progressFinished) return;
+    progressFinished = true;
+    var wait = Math.max(0, 350 - (Date.now() - progressStartAt));
+    clearTimeout(progressTimer);
+    setTimeout(function () {
+      progressBar.style.transform = 'scaleX(1)';
+      setTimeout(function () {
+        progressBar.classList.remove('active');
+        progressBar.style.transform = 'scaleX(0)';
+      }, 280);
+    }, wait);
+  }
+
+  progressStart();
+  window.addEventListener('load', progressDone, { once: true });
+  setTimeout(progressDone, 3000);
+
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a') : null;
+    if (!a) return;
+    if (a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var href = a.getAttribute('href') || '';
+    if (!href || href.charAt(0) === '#' || /^([a-z][a-z0-9+.-]*:)?\/\//i.test(href)) return;
+    if (/^(mailto|tel|javascript):/i.test(href)) return;
+    progressStart();
+  });
+
+  /* ============================================================
      涟漪效果（按钮点击）
      ============================================================ */
   function attachRipple(el) {
@@ -625,6 +723,7 @@ changelog/v261206a.md
      ============================================================ */
   var toggle = document.getElementById('theme-toggle');
   var STORAGE_KEY = 'changelog-theme';
+  var switchSeq = 0;
 
   function applyTheme(theme) {
     root.setAttribute('data-theme', theme);
@@ -644,15 +743,33 @@ changelog/v261206a.md
       var radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
 
       if (!reduceMotion && document.startViewTransition) {
-        var transition = document.startViewTransition(function () { applyTheme(next); });
+        var mySeq = ++switchSeq;
+        var applied = false;
+        /* 幂等应用：View Transition 回调与超时兜底谁先到谁生效 */
+        var doApply = function () {
+          if (applied || mySeq !== switchSeq) return;
+          applied = true;
+          applyTheme(next);
+        };
+        root.classList.add('theme-switching');
+        var cleanup = function () {
+          /* 只允许最新一次切换清除标记，防止连续点击时互相覆盖 */
+          if (mySeq === switchSeq) root.classList.remove('theme-switching');
+        };
+        var transition = document.startViewTransition(doApply);
+        /* 双保险：finished 回调 + 超时兜底，确保标记一定会被移除 */
+        if (transition.finished) transition.finished.then(cleanup, cleanup);
+        setTimeout(cleanup, 900);
+        /* 过渡回调未及时执行时，保证主题仍然切换 */
+        setTimeout(doApply, 300);
         transition.ready.then(function () {
           var clip = 'circle(0px at ' + x + 'px ' + y + 'px)';
           var end = 'circle(' + radius + 'px at ' + x + 'px ' + y + 'px)';
-          document.documentElement.animate(
+          root.animate(
             { clipPath: [clip, end] },
             { duration: 520, easing: 'cubic-bezier(0.2, 0, 0, 1)', pseudoElement: '::view-transition-new(root)' }
           );
-        });
+        }).catch(function () {});
       } else {
         applyTheme(next);
       }
@@ -661,34 +778,39 @@ changelog/v261206a.md
   }
 
   /* ============================================================
-     滚动揭示：元素进入视口时逐个淡入上浮
+     滚动揭示
+     原则：只有加载时位于视口外的元素才启用隐藏 + 揭示
+           首屏元素一律直接可见，只播放入场动画，杜绝二次跳变
      ============================================================ */
   var revealObserver = null;
   if (!reduceMotion && 'IntersectionObserver' in window) {
     revealObserver = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
-          var el = entry.target;
-          var delay = Number(el.dataset.revealDelay || 0);
-          setTimeout(function () { el.classList.add('in-view'); }, delay);
-          revealObserver.unobserve(el);
+          entry.target.classList.add('in-view');
+          revealObserver.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    }, { threshold: 0.1, rootMargin: '0px 0px -32px 0px' });
   }
 
-  function observeReveal(el, delay) {
-    if (!revealObserver) { el.classList.add('in-view'); return; }
+  function inViewport(el) {
+    var r = el.getBoundingClientRect();
+    return r.top < window.innerHeight * 0.98 && r.bottom > 0;
+  }
+
+  function enableReveal(el) {
+    if (reduceMotion) return false;
+    if (inViewport(el)) return false;
+    if (!revealObserver) return false;
     el.classList.add('reveal');
-    if (delay) el.dataset.revealDelay = delay;
     revealObserver.observe(el);
-    /* 最终兜底：2s 后无论 observer 是否触发，强制显示，杜绝永久空白 */
-    setTimeout(function () { el.classList.add('in-view'); }, 2000 + (delay || 0));
+    return true;
   }
 
-  /* 详情页正文元素揭示 */
-  document.querySelectorAll('.markdown-body > *').forEach(function (el, i) {
-    observeReveal(el, Math.min(i, 8) * 45);
+  /* 详情页正文：首屏段落直接可见，视口外的滚动进入时淡入 */
+  document.querySelectorAll('.markdown-body > *').forEach(function (el) {
+    enableReveal(el);
   });
 
   /* ============================================================
@@ -709,7 +831,6 @@ changelog/v261206a.md
 
   var query = '';
   var visibleCount = PAGE_SIZE;
-  var firstRender = true;
 
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -758,31 +879,33 @@ changelog/v261206a.md
     });
   }
 
-  function render() {
+  /**
+   * @param {number} animateFrom 从该索引开始播放入场动画；-1 表示全部不播（搜索场景）
+   */
+  function render(animateFrom) {
     var filtered = posts.filter(function (p) { return matches(p, query); });
     var slice = filtered.slice(0, visibleCount);
 
     listEl.innerHTML = slice.map(function (p) { return cardHtml(p); }).join('');
     emptyEl.hidden = filtered.length !== 0;
     loadMoreBtn.hidden = visibleCount >= filtered.length;
-    if (loadMoreBtn.hidden) {
-      loadMoreBtn.textContent = '加载更多';
-    } else {
-      loadMoreBtn.textContent = '加载更多（剩余 ' + (filtered.length - visibleCount) + ' 条）';
-    }
+    loadMoreBtn.textContent = loadMoreBtn.hidden
+      ? '加载更多'
+      : '加载更多（剩余 ' + (filtered.length - visibleCount) + ' 条）';
 
-    /* 给新卡片绑定倾斜 + 滚动揭示（错峰） */
     var cards = listEl.querySelectorAll('.post-card');
     cards.forEach(function (card, i) {
       attachCardTilt(card);
-      if (firstRender) {
-        observeReveal(card, Math.min(i, 10) * 55);
+      if (reduceMotion) return;
+      /* 视口外的卡片交给滚动揭示 */
+      if (enableReveal(card)) return;
+      /* 视口内：首屏或新增的卡片错峰入场，其余保持静态 */
+      if (animateFrom >= 0 && i >= animateFrom) {
+        card.style.animationDelay = (Math.min(i - animateFrom, 8) * 45) + 'ms';
       } else {
-        // 搜索/加载后的卡片直接播放入场
-        card.style.animationDelay = Math.min(i, 10) * 25 + 'ms';
+        card.style.animation = 'none';
       }
     });
-    firstRender = false;
   }
 
   /* 搜索防抖 + 结果数脉冲反馈 */
@@ -803,14 +926,17 @@ changelog/v261206a.md
       searchTimer = setTimeout(function () {
         query = searchEl.value.trim();
         visibleCount = PAGE_SIZE;
-        render();
+        render(-1); // 搜索时列表瞬时更新，不播入场动画
         pulseStats();
       }, 120);
     });
     searchEl.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') {
         var first = posts.find(function (p) { return matches(p, query); });
-        if (first) window.location.href = encodeURIComponent(first.url);
+        if (first) {
+          progressStart();
+          window.location.href = encodeURIComponent(first.url);
+        }
       }
     });
   }
@@ -821,7 +947,7 @@ changelog/v261206a.md
       query = '';
       visibleCount = PAGE_SIZE;
       clearBtn.hidden = true;
-      render();
+      render(-1);
       searchEl.focus();
     });
   }
@@ -832,16 +958,15 @@ changelog/v261206a.md
       var oldCount = visibleCount;
       setTimeout(function () {
         visibleCount += PAGE_SIZE;
-        render();
+        render(oldCount);
         loadMoreBtn.classList.remove('loading');
-        // 滚动到新加载的第一条
         var cards = listEl.querySelectorAll('.post-card');
         if (cards[oldCount]) cards[oldCount].scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
       }, reduceMotion ? 0 : 180);
     });
   }
 
-  render();
+  render(0);
 })();
 </script>
 </body>
