@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>更新日志</title>
+    <link>https://changelog.music.634.creaconception.moe/</link>
+    <description>项目更新日志</description>
+    <language>zh-CN</language>
+    <lastBuildDate>Sat, 12 Dec 2026 08:04:45 GMT</lastBuildDate>
+    <item>
+      <title>v261206a · 全新更新日志站点上线</title>
+      <link>https://changelog.music.634.creaconception.moe/v261206a.html</link>
+      <guid isPermaLink="true">https://changelog.music.634.creaconception.moe/v261206a.html</guid>
+      <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
+      <description><![CDATA[<h2>全新更新日志站点上线</h2><p>经过一段时间的准备，全新的更新日志站点正式上线了！以后所有的版本变更都会记录在这里。</p>
+<h2>本次更新</h2>
+<ul>
+<li><strong>全新页面</strong>：采用深色玻璃态设计，参考 VoiceHub 的视觉风格</li>
+<li><strong>版本时间线</strong>：按日期倒序展示所有更新，最新的在最上面</li>
+<li><strong>即时搜索</strong>：输入版本号就能快速定位到某一次更新</li>
+<li><strong>详情页面</strong>：点击任意一条日志，查看完整内容</li>
+</ul>
+<h2>技术说明</h2>
+<p>站点是纯静态的，托管在 GitHub Pages。整个流程是：</p>
+<pre><code class="language-bash"># 你只需要做这一步：传一个 md 文件
+changelog/v261206a.md
+
+# 剩下的交给 GitHub Actions 自动完成
+</code></pre>
+<blockquote>
+<p>小提示：文件名就是版本号，格式为 <code>v</code> + 年月日 + 可选字母后缀，例如 <code>v261206a</code>。</p>
+</blockquote>
+<h2>后续计划</h2>
+<ol>
+<li>完善移动端适配</li>
+<li>增加更多展示细节</li>
+<li>根据反馈持续优化</li>
+</ol>
+]]></description>
+    </item>
+    <item>
+      <title>v261205a · 搜索与主题切换功能</title>
+      <link>https://changelog.music.634.creaconception.moe/v261205a.html</link>
+      <guid isPermaLink="true">https://changelog.music.634.creaconception.moe/v261205a.html</guid>
+      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
+      <description><![CDATA[<h2>搜索与主题切换功能</h2><p>这次更新带来了两个大家期待已久的功能。</p>
+<h2>搜索</h2>
+<p>首页顶部的搜索框现在可以实时过滤日志列表，支持匹配：</p>
+<ul>
+<li>版本号（如 <code>v261206</code>）</li>
+<li>日志标题关键词</li>
+<li>日期</li>
+</ul>
+<p>按下回车还会直接跳转到第一条匹配的结果。</p>
+<h2>主题切换</h2>
+<p>页面右上角新增了主题切换按钮：</p>
+<ul>
+<li>默认使用<strong>深色主题</strong></li>
+<li>点击可切换到<strong>浅色主题</strong></li>
+<li>你的选择会被记住，下次访问自动应用</li>
+</ul>
+<p>同时页面会尊重系统的&quot;减少动画&quot;和&quot;高对比度&quot;设置，照顾不同用户的浏览需求。</p>
+<h2>修复</h2>
+<ul>
+<li>修复了列表在窄屏下换行错乱的问题</li>
+<li>优化了页面加载速度</li>
+</ul>
+]]></description>
+    </item>
+    <item>
+      <title>v261204a · 项目初始化</title>
+      <link>https://changelog.music.634.creaconception.moe/v261204a.html</link>
+      <guid isPermaLink="true">https://changelog.music.634.creaconception.moe/v261204a.html</guid>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
+      <description><![CDATA[<h2>项目初始化</h2><p>这是日志站的第一条记录，用于验证整条发布链路是否正常工作。</p>
+<h2>已完成</h2>
+<ul>
+<li>初始化仓库目录结构</li>
+<li>配置 GitHub Actions 自动部署</li>
+<li>绑定自定义域名</li>
+</ul>
+<h2>关于这条日志</h2>
+<p>这是一条<strong>示例日志</strong>。你可以放心删掉 <code>changelog/</code> 里的这三个示例文件，换成你自己的真实更新记录。</p>
+<p>真实日志的写法很简单：</p>
+<pre><code class="language-markdown"># 你的更新标题
+
+正文随便写，支持：
+
+- 列表
+- **加粗**
+- `代码`
+- [链接](https://example.com)
+</code></pre>
+<p>文件名用日期版本号，比如 <code>v261206a.md</code>，传上去就会自动出现在网站上。</p>
+]]></description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,31 @@
+{
+  "site": {
+    "title": "Changelog",
+    "url": "https://changelog.music.634.creaconception.moe",
+    "total": 3,
+    "latest": "2026-12-06"
+  },
+  "posts": [
+    {
+      "version": "v261206a",
+      "date": "2026-12-06",
+      "seq": "a",
+      "title": "全新更新日志站点上线",
+      "url": "https://changelog.music.634.creaconception.moe/v261206a.html"
+    },
+    {
+      "version": "v261205a",
+      "date": "2026-12-05",
+      "seq": "a",
+      "title": "搜索与主题切换功能",
+      "url": "https://changelog.music.634.creaconception.moe/v261205a.html"
+    },
+    {
+      "version": "v261204a",
+      "date": "2026-12-04",
+      "seq": "a",
+      "title": "项目初始化",
+      "url": "https://changelog.music.634.creaconception.moe/v261204a.html"
+    }
+  ]
+}
