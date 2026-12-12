@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="{{DESCRIPTION}}">
+  <meta name="theme-color" content="#111111">
+  <title>{{TITLE}} · {{SITE_TITLE}}</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <style>{{STYLES}}</style>
+  {{EXTRA_HEAD}}
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="{{SITE_TITLE}} 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="28" height="28" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 2C9.16 2 2 9.16 2 18s7.16 16 16 16 16-7.16 16-16S26.84 2 18 2Z" fill="var(--primary)"/>
+            <path d="M11 18.5l4.5 4.5L25 13.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">{{SITE_TITLE}}</span>
+      </a>
+      <div class="header-actions">
+        <a class="icon-btn" href="feed.xml" aria-label="RSS 订阅" title="RSS 订阅">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.5" fill="currentColor" stroke="none"/></svg>
+        </a>
+        <button class="icon-btn" id="theme-toggle" aria-label="切换主题" title="切换主题">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    {{BODY}}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>{{SITE_TITLE}} · 更新日志</span>
+      <span class="footer-links">
+        <a href="index.html">首页</a>
+        <a href="index.json">JSON</a>
+        <a href="feed.xml">RSS</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>{{APP_JS}}</script>
+</body>
+</html>

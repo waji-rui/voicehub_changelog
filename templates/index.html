@@ -1,0 +1,30 @@
+<section class="hero">
+  <div class="hero-content">
+    <h1 class="hero-title">{{SITE_TITLE}}</h1>
+    <p class="hero-subtitle">记录每一次变化，追踪每一步前进</p>
+    <div class="stats" aria-label="站点统计">
+      <div class="stat"><span class="stat-value">{{TOTAL}}</span><span class="stat-label">条更新</span></div>
+      <div class="stat-divider" aria-hidden="true"></div>
+      <div class="stat"><span class="stat-value stat-date">{{LATEST}}</span><span class="stat-label">最近更新</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="list-section" aria-label="更新日志列表">
+  <div class="search-wrap">
+    <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+    <input type="search" id="search" class="search-input" placeholder="搜索版本号或标题，如 v261206" autocomplete="off" aria-label="搜索更新日志">
+    <button type="button" id="search-clear" class="search-clear" aria-label="清空搜索" hidden>×</button>
+  </div>
+
+  <div id="post-list" class="post-list"></div>
+
+  <div id="empty-state" class="empty-state" hidden>
+    <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+    <p>没有匹配的更新日志</p>
+  </div>
+
+  <button type="button" id="load-more" class="load-more" hidden>加载更多</button>
+</section>
+
+<script id="posts-data" type="application/json">{{DATA_JSON}}</script>
