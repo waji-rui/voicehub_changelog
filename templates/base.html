@@ -8,10 +8,13 @@
   <meta name="theme-color" content="#111111">
   <title>{{TITLE}} · {{SITE_TITLE}}</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preload" href="assets/fonts/MiSansLatin-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/MiSansLatin-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <style>{{STYLES}}</style>
   {{EXTRA_HEAD}}
 </head>
 <body>
+  <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
   <div class="ambient-glow" aria-hidden="true"></div>
 
   <header class="site-header">

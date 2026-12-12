@@ -9,6 +9,62 @@
   if (!reduceMotion) root.classList.add('js-ready');
 
   /* ============================================================
+     顶部进度条
+     - 加载时从 0 渐进到 90%，load 后补满并淡出
+     - 站内跳转时重新启动，配合跨文档 View Transition
+     ============================================================ */
+  var progressBar = document.getElementById('progress-bar');
+  var progressTimer = null;
+  var progressStartAt = 0;
+  var progressFinished = false;
+
+  function progressStart() {
+    if (!progressBar || reduceMotion) return;
+    clearTimeout(progressTimer);
+    progressFinished = false;
+    progressStartAt = Date.now();
+    progressBar.classList.add('active');
+    progressBar.style.transition = 'none';
+    progressBar.style.transform = 'scaleX(0)';
+    void progressBar.offsetWidth;
+    progressBar.style.transition = 'transform 0.35s cubic-bezier(0.2, 0, 0, 1), opacity 0.25s ease';
+    var p = 0;
+    (function tick() {
+      p += (0.9 - p) * 0.08;
+      progressBar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+      progressTimer = setTimeout(tick, 180);
+    })();
+  }
+
+  function progressDone() {
+    if (!progressBar || reduceMotion || progressFinished) return;
+    progressFinished = true;
+    var wait = Math.max(0, 350 - (Date.now() - progressStartAt));
+    clearTimeout(progressTimer);
+    setTimeout(function () {
+      progressBar.style.transform = 'scaleX(1)';
+      setTimeout(function () {
+        progressBar.classList.remove('active');
+        progressBar.style.transform = 'scaleX(0)';
+      }, 280);
+    }, wait);
+  }
+
+  progressStart();
+  window.addEventListener('load', progressDone, { once: true });
+  setTimeout(progressDone, 3000);
+
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a') : null;
+    if (!a) return;
+    if (a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var href = a.getAttribute('href') || '';
+    if (!href || href.charAt(0) === '#' || /^([a-z][a-z0-9+.-]*:)?\/\//i.test(href)) return;
+    if (/^(mailto|tel|javascript):/i.test(href)) return;
+    progressStart();
+  });
+
+  /* ============================================================
      涟漪效果（按钮点击）
      ============================================================ */
   function attachRipple(el) {
@@ -32,6 +88,7 @@
      ============================================================ */
   var toggle = document.getElementById('theme-toggle');
   var STORAGE_KEY = 'changelog-theme';
+  var switchSeq = 0;
 
   function applyTheme(theme) {
     root.setAttribute('data-theme', theme);
@@ -51,15 +108,33 @@
       var radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
 
       if (!reduceMotion && document.startViewTransition) {
-        var transition = document.startViewTransition(function () { applyTheme(next); });
+        var mySeq = ++switchSeq;
+        var applied = false;
+        /* 幂等应用：View Transition 回调与超时兜底谁先到谁生效 */
+        var doApply = function () {
+          if (applied || mySeq !== switchSeq) return;
+          applied = true;
+          applyTheme(next);
+        };
+        root.classList.add('theme-switching');
+        var cleanup = function () {
+          /* 只允许最新一次切换清除标记，防止连续点击时互相覆盖 */
+          if (mySeq === switchSeq) root.classList.remove('theme-switching');
+        };
+        var transition = document.startViewTransition(doApply);
+        /* 双保险：finished 回调 + 超时兜底，确保标记一定会被移除 */
+        if (transition.finished) transition.finished.then(cleanup, cleanup);
+        setTimeout(cleanup, 900);
+        /* 过渡回调未及时执行时，保证主题仍然切换 */
+        setTimeout(doApply, 300);
         transition.ready.then(function () {
           var clip = 'circle(0px at ' + x + 'px ' + y + 'px)';
           var end = 'circle(' + radius + 'px at ' + x + 'px ' + y + 'px)';
-          document.documentElement.animate(
+          root.animate(
             { clipPath: [clip, end] },
             { duration: 520, easing: 'cubic-bezier(0.2, 0, 0, 1)', pseudoElement: '::view-transition-new(root)' }
           );
-        });
+        }).catch(function () {});
       } else {
         applyTheme(next);
       }
@@ -68,34 +143,39 @@
   }
 
   /* ============================================================
-     滚动揭示：元素进入视口时逐个淡入上浮
+     滚动揭示
+     原则：只有加载时位于视口外的元素才启用隐藏 + 揭示
+           首屏元素一律直接可见，只播放入场动画，杜绝二次跳变
      ============================================================ */
   var revealObserver = null;
   if (!reduceMotion && 'IntersectionObserver' in window) {
     revealObserver = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
-          var el = entry.target;
-          var delay = Number(el.dataset.revealDelay || 0);
-          setTimeout(function () { el.classList.add('in-view'); }, delay);
-          revealObserver.unobserve(el);
+          entry.target.classList.add('in-view');
+          revealObserver.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    }, { threshold: 0.1, rootMargin: '0px 0px -32px 0px' });
   }
 
-  function observeReveal(el, delay) {
-    if (!revealObserver) { el.classList.add('in-view'); return; }
+  function inViewport(el) {
+    var r = el.getBoundingClientRect();
+    return r.top < window.innerHeight * 0.98 && r.bottom > 0;
+  }
+
+  function enableReveal(el) {
+    if (reduceMotion) return false;
+    if (inViewport(el)) return false;
+    if (!revealObserver) return false;
     el.classList.add('reveal');
-    if (delay) el.dataset.revealDelay = delay;
     revealObserver.observe(el);
-    /* 最终兜底：2s 后无论 observer 是否触发，强制显示，杜绝永久空白 */
-    setTimeout(function () { el.classList.add('in-view'); }, 2000 + (delay || 0));
+    return true;
   }
 
-  /* 详情页正文元素揭示 */
-  document.querySelectorAll('.markdown-body > *').forEach(function (el, i) {
-    observeReveal(el, Math.min(i, 8) * 45);
+  /* 详情页正文：首屏段落直接可见，视口外的滚动进入时淡入 */
+  document.querySelectorAll('.markdown-body > *').forEach(function (el) {
+    enableReveal(el);
   });
 
   /* ============================================================
@@ -116,7 +196,6 @@
 
   var query = '';
   var visibleCount = PAGE_SIZE;
-  var firstRender = true;
 
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -165,31 +244,33 @@
     });
   }
 
-  function render() {
+  /**
+   * @param {number} animateFrom 从该索引开始播放入场动画；-1 表示全部不播（搜索场景）
+   */
+  function render(animateFrom) {
     var filtered = posts.filter(function (p) { return matches(p, query); });
     var slice = filtered.slice(0, visibleCount);
 
     listEl.innerHTML = slice.map(function (p) { return cardHtml(p); }).join('');
     emptyEl.hidden = filtered.length !== 0;
     loadMoreBtn.hidden = visibleCount >= filtered.length;
-    if (loadMoreBtn.hidden) {
-      loadMoreBtn.textContent = '加载更多';
-    } else {
-      loadMoreBtn.textContent = '加载更多（剩余 ' + (filtered.length - visibleCount) + ' 条）';
-    }
+    loadMoreBtn.textContent = loadMoreBtn.hidden
+      ? '加载更多'
+      : '加载更多（剩余 ' + (filtered.length - visibleCount) + ' 条）';
 
-    /* 给新卡片绑定倾斜 + 滚动揭示（错峰） */
     var cards = listEl.querySelectorAll('.post-card');
     cards.forEach(function (card, i) {
       attachCardTilt(card);
-      if (firstRender) {
-        observeReveal(card, Math.min(i, 10) * 55);
+      if (reduceMotion) return;
+      /* 视口外的卡片交给滚动揭示 */
+      if (enableReveal(card)) return;
+      /* 视口内：首屏或新增的卡片错峰入场，其余保持静态 */
+      if (animateFrom >= 0 && i >= animateFrom) {
+        card.style.animationDelay = (Math.min(i - animateFrom, 8) * 45) + 'ms';
       } else {
-        // 搜索/加载后的卡片直接播放入场
-        card.style.animationDelay = Math.min(i, 10) * 25 + 'ms';
+        card.style.animation = 'none';
       }
     });
-    firstRender = false;
   }
 
   /* 搜索防抖 + 结果数脉冲反馈 */
@@ -210,14 +291,17 @@
       searchTimer = setTimeout(function () {
         query = searchEl.value.trim();
         visibleCount = PAGE_SIZE;
-        render();
+        render(-1); // 搜索时列表瞬时更新，不播入场动画
         pulseStats();
       }, 120);
     });
     searchEl.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') {
         var first = posts.find(function (p) { return matches(p, query); });
-        if (first) window.location.href = encodeURIComponent(first.url);
+        if (first) {
+          progressStart();
+          window.location.href = encodeURIComponent(first.url);
+        }
       }
     });
   }
@@ -228,7 +312,7 @@
       query = '';
       visibleCount = PAGE_SIZE;
       clearBtn.hidden = true;
-      render();
+      render(-1);
       searchEl.focus();
     });
   }
@@ -239,14 +323,13 @@
       var oldCount = visibleCount;
       setTimeout(function () {
         visibleCount += PAGE_SIZE;
-        render();
+        render(oldCount);
         loadMoreBtn.classList.remove('loading');
-        // 滚动到新加载的第一条
         var cards = listEl.querySelectorAll('.post-card');
         if (cards[oldCount]) cards[oldCount].scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
       }, reduceMotion ? 0 : 180);
     });
   }
 
-  render();
+  render(0);
 })();

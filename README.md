@@ -5,6 +5,7 @@
 - 在线地址：<https://changelog.music.634.creaconception.moe>
 - 视觉风格：参考 VoiceHub 的深色玻璃态设计
 - 技术栈：原生 HTML/CSS/JS + Node.js 构建脚本，零框架依赖
+- 资源：字体全部自托管，**站内没有任何外部 CDN 请求**
 
 ---
 
@@ -138,6 +139,7 @@ npm run preview    # 启动本地预览
 |---|---|
 | `changelog/` | **你日常传日志的地方** |
 | `assets/` | 图片等静态资源；style.css / app.js / favicon.svg 也在这里 |
+| `assets/fonts/` | 自托管字体（MiSans Latin 4 个字重 + JetBrains Mono） |
 | `templates/` | 页面 HTML 模板 |
 | `scripts/build.js` | 构建脚本（核心） |
 | `scripts/serve.js` | 本地预览服务器 |
@@ -162,3 +164,37 @@ npm run preview    # 启动本地预览
 - 输入即过滤列表（匹配版本号、标题、日期）
 - 按回车直接跳转到第一条匹配结果
 - 例如输入 `v261206` 会匹配当天所有版本
+
+---
+
+## 七、字体与动效
+
+### 字体（全部自托管，无外部请求）
+
+| 字体 | 用途 | 文件 |
+|---|---|---|
+| MiSans Latin | 英文、数字、符号（400/500/600/700） | `assets/fonts/MiSansLatin-*.woff2` |
+| JetBrains Mono | 版本号、日期、代码块 | `assets/fonts/JetBrainsMono-Regular.woff2` |
+
+中文自动回退到系统字体（PingFang SC / 微软雅黑 / Noto Sans SC），不额外下载。
+
+- 关键字体在 `<head>` 里用 `preload` 预加载，避免首屏字体替换闪烁
+- 想换字体：把新的 `.woff2` 放进 `assets/fonts/`，改 `assets/style.css` 顶部的 `@font-face` 和 `--font-sans` 即可
+- 字体包总量约 296KB，随仓库一起发布，不依赖任何 CDN
+
+### 动效
+
+| 位置 | 效果 |
+|---|---|
+| 首屏入场 | Hero 标题/副标题/统计/搜索框错峰淡入上浮 |
+| 日志卡片 | 错峰入场、鼠标跟随 3D 倾斜、跟随高光、底部扫光、点击涟漪 |
+| 滚动揭示 | **仅视口外**的内容在滚动进入时淡入（首屏元素不参与，无二次跳变） |
+| 主题切换 | 从点击位置圆形扩散（View Transitions） |
+| 页面切换 | 首页 ↔ 详情页交叉淡入淡出（跨文档 View Transitions，纯 CSS） |
+| 加载进度 | 顶部 2px 渐变进度条，加载与站内跳转时显示 |
+
+### 无障碍与降级
+
+- 系统开启"减少动态效果"（`prefers-reduced-motion`）时：所有动画、页面过渡、进度条全部关闭，内容完整呈现
+- JS 不可用：没有 `.js-ready` 标记，内容默认全部可见，只保留纯 CSS 入场
+- 浏览器不支持 View Transitions（如 Firefox）：自动降级为普通跳转，无副作用
